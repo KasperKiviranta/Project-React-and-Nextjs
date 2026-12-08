@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { getDb, verifyPassword } from '@/app/lib/db';
+import { execute, queryOne, verifyPassword } from '@/app/lib/db';
 import {
   createSession,
   deleteSession,
@@ -64,10 +64,12 @@ export async function authenticate(
   }
 
   const { email, password } = parsed.data;
-  const db = getDb();
-  const user = db
-    .prepare('SELECT id, name, email, password FROM users WHERE email = ?')
-    .get(email);
+  const user = await queryOne<{
+    id: string;
+    name: string;
+    email: string;
+    password: string;
+  }>('SELECT id, name, email, password FROM users WHERE email = ?', [email]);
 
   if (!user || !verifyPassword(password, String(user.password))) {
     return 'Invalid credentials.';
@@ -113,10 +115,10 @@ export async function createInvoice(
   const id = randomUUID();
 
   try {
-    const db = getDb();
-    db.prepare(
+    await execute(
       'INSERT INTO invoices (id, customer_id, amount, status, date) VALUES (?, ?, ?, ?, ?)',
-    ).run(id, customerId, amountInCents, status, date);
+      [id, customerId, amountInCents, status, date],
+    );
   } catch {
     return {
       message: 'Database Error: Failed to Create Invoice.',
@@ -153,10 +155,10 @@ export async function updateInvoice(
   const amountInCents = Math.round(amount * 100);
 
   try {
-    const db = getDb();
-    db.prepare(
+    await execute(
       'UPDATE invoices SET customer_id = ?, amount = ?, status = ? WHERE id = ?',
-    ).run(customerId, amountInCents, status, id);
+      [customerId, amountInCents, status, id],
+    );
   } catch {
     return {
       message: 'Database Error: Failed to Update Invoice.',
@@ -172,8 +174,7 @@ export async function updateInvoice(
 export async function deleteInvoice(id: string) {
   await verifySession();
 
-  const db = getDb();
-  db.prepare('DELETE FROM invoices WHERE id = ?').run(id);
+  await execute('DELETE FROM invoices WHERE id = ?', [id]);
 
   revalidatePath('/dashboard');
   revalidatePath('/dashboard/invoices');

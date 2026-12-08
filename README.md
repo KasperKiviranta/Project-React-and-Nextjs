@@ -15,14 +15,15 @@ A full-stack financial dashboard built with the **Next.js App Router**, **React 
   - Debounced URL-synced search, server-side pagination, and reversible sorting by **Amount**, **Date**, and **Status**.
 - **Customers Directory (`/dashboard/customers`)**:
   - Customer billing summaries (total invoices, pending, and paid) with debounced search and reversible sorting by **Name**, **Total Invoices**, **Total Pending**, and **Total Paid**.
-- **Auto-Seeding Local Database**:
-  - Uses Node's built-in `node:sqlite` (`data/acme.db`) and automatically creates tables and seeds sample users, customers, invoices, and revenue data on first run.
+- **Auto-Seeding Database (SQLite locally, PostgreSQL on Vercel)**:
+  - Uses PostgreSQL (`postgres`) automatically when `POSTGRES_URL` or `DATABASE_URL` is set, and falls back to local `node:sqlite` (`data/acme.db`) during local development.
+  - Automatically creates tables and seeds sample users, customers, invoices, and revenue data on first run.
 
 ## Tech Stack
 
 - **Framework**: Next.js 16 (App Router, Server Components, Server Actions, Cache Components / PPR, `proxy.ts`)
 - **UI & Styling**: React 19, Tailwind CSS 4, Heroicons, `clsx`, Google Fonts (`Inter`, `Lusitana`)
-- **Database**: SQLite via Node.js `node:sqlite`
+- **Database**: PostgreSQL (`postgres`) for production/Vercel and SQLite (`node:sqlite`) for local development
 - **Auth & Validation**: `jose` (JWT sessions), `node:crypto` (`scrypt`), `zod`
 - **Tooling**: TypeScript, ESLint, `use-debounce`, `server-only`
 
@@ -54,6 +55,13 @@ npm run dev
 ```
 
 4. Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Deploying to Vercel
+
+1. Push the repository to GitHub and import it in [Vercel](https://vercel.com/new).
+2. Add a hosted PostgreSQL database (for example, **Neon** from the Vercel Marketplace), which sets `POSTGRES_URL` / `DATABASE_URL`.
+3. Add `AUTH_SECRET` in Vercel **Environment Variables**.
+4. Deploy—tables and demo seed data are created automatically on first request.
 
 ### Demo Credentials
 
