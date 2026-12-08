@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Acme Financial Dashboard
+
+A full-stack financial dashboard built with the **Next.js App Router**, **React 19**, **TypeScript**, **Tailwind CSS**, and **SQLite**. It provides a secure workspace to track revenue, browse customer balances, and create, edit, search, sort, and delete invoices.
+
+## Features
+
+- **Public Home Page (`/`)**: Landing page introducing the financial workspace with links to login and the dashboard.
+- **Authentication & Protected Routes (`/login`, `/dashboard/*`)**:
+  - Email and password login backed by `scrypt` password hashing and signed HTTP-only JWT session cookies (`jose`).
+  - Route protection via Next.js 16 `proxy.ts` and server-side `verifySession()` checks in data queries and Server Actions.
+- **Dashboard Overview (`/dashboard`)**:
+  - Streaming KPI summary cards (Collected, Pending, Total Invoices, Total Customers), 12-month Revenue chart, and Latest Invoices feed behind React `<Suspense>` boundaries.
+- **Invoices Management (`/dashboard/invoices`)**:
+  - Full CRUD (create, edit, delete) using Next.js Server Actions with `zod` validation and error/404 boundaries.
+  - Debounced URL-synced search, server-side pagination, and reversible sorting by **Amount**, **Date**, and **Status**.
+- **Customers Directory (`/dashboard/customers`)**:
+  - Customer billing summaries (total invoices, pending, and paid) with debounced search and reversible sorting by **Name**, **Total Invoices**, **Total Pending**, and **Total Paid**.
+- **Auto-Seeding Local Database**:
+  - Uses Node's built-in `node:sqlite` (`data/acme.db`) and automatically creates tables and seeds sample users, customers, invoices, and revenue data on first run.
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router, Server Components, Server Actions, Cache Components / PPR, `proxy.ts`)
+- **UI & Styling**: React 19, Tailwind CSS 4, Heroicons, `clsx`, Google Fonts (`Inter`, `Lusitana`)
+- **Database**: SQLite via Node.js `node:sqlite`
+- **Auth & Validation**: `jose` (JWT sessions), `node:crypto` (`scrypt`), `zod`
+- **Tooling**: TypeScript, ESLint, `use-debounce`, `server-only`
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 22.5+ (for built-in `node:sqlite`)
+- npm
+
+### Installation & Setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create a `.env.local` file in the project root with a session secret:
+
+```env
+AUTH_SECRET=your-random-secret-here
+```
+
+3. Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Demo Credentials
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The local SQLite database (`data/acme.db`) is initialized and seeded automatically on first access with a demo account:
 
-## Learn More
+- **Email**: `user@nextmail.com`
+- **Password**: `123456`
 
-To learn more about Next.js, take a look at the following resources:
+## Available Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `npm run dev` — Start the development server
+- `npm run build` — Create an optimized production build
+- `npm run start` — Start the production server
+- `npm run lint` — Run ESLint checks
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+├── app/
+│   ├── dashboard/
+│   │   ├── customers/          # Customers list, search, and sorting
+│   │   ├── invoices/           # Invoices list, create, edit, error & 404 boundaries
+│   │   ├── layout.tsx          # Shared dashboard sidebar layout
+│   │   ├── loading.tsx         # Dashboard loading skeleton
+│   │   └── page.tsx            # Overview cards, revenue chart, latest invoices
+│   ├── lib/
+│   │   ├── actions.ts          # Server Actions (auth & invoice CRUD)
+│   │   ├── data.ts             # Authenticated server-only SQLite queries
+│   │   ├── db.ts               # SQLite connection, schema init, and auto-seeding
+│   │   ├── definitions.ts      # Shared TypeScript types
+│   │   ├── placeholder-data.ts # Initial seed data
+│   │   ├── session.ts          # Cookie session helpers
+│   │   ├── session-token.ts    # JWT sign/verify helpers
+│   │   └── utils.ts            # Currency, date, chart, and pagination utilities
+│   ├── login/                  # Login page
+│   ├── ui/                     # Reusable UI components & skeletons
+│   ├── globals.css
+│   ├── layout.tsx              # Root layout & metadata template
+│   └── page.tsx                # Public landing page
+├── proxy.ts                    # Next.js 16 route protection proxy
+└── next.config.ts              # Next.js configuration
+```
