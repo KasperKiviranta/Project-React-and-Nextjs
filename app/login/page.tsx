@@ -1,28 +1,28 @@
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import AcmeLogo from '@/app/ui/acme-logo';
-import Link from 'next/link';
-import { lusitana } from '@/app/ui/fonts';
+import LoginForm from '@/app/ui/login-form';
+
+export const metadata: Metadata = {
+  title: 'Login',
+};
 
 export default function LoginPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 p-6">
-      <div className="w-full max-w-[400px] space-y-4">
+    <main className="flex items-center justify-center md:h-screen">
+      <div className="relative mx-auto flex w-full max-w-[400px] flex-col space-y-2.5 p-4 md:-mt-32">
         <div className="flex h-20 w-full items-end rounded-lg bg-blue-500 p-3 md:h-36">
-          <AcmeLogo />
+          <div className="w-32 text-white md:w-36">
+            <AcmeLogo />
+          </div>
         </div>
-        <div className="rounded-lg bg-white p-6 shadow-sm">
-          <h1 className={`${lusitana.className} mb-3 text-2xl text-gray-900`}>
-            Please log in to continue.
-          </h1>
-          <p className="mb-6 text-sm text-gray-600">
-            Authentication will be connected in an upcoming step.
-          </p>
-          <Link
-            href="/"
-            className="inline-flex rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-400"
-          >
-            Back to Home
-          </Link>
-        </div>
+        <Suspense
+          fallback={
+            <div className="h-64 w-full animate-pulse rounded-lg bg-gray-100" />
+          }
+        >
+          <LoginForm />
+        </Suspense>
       </div>
     </main>
   );

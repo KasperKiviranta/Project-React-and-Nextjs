@@ -3,8 +3,12 @@ import '@/app/globals.css';
 import { inter } from '@/app/ui/fonts';
 
 export const metadata: Metadata = {
-  title: 'Acme Dashboard',
-  description: 'The official Next.js Learn Dashboard built with App Router.',
+  title: {
+    template: '%s | Acme Dashboard',
+    default: 'Acme Dashboard',
+  },
+  description:
+    'Manage invoices, customers, and revenue with the Acme Financial Dashboard.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

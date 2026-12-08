@@ -1,26 +1,37 @@
-import Link from 'next/link';
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import CardWrapper from '@/app/ui/dashboard/cards';
+import LatestInvoices from '@/app/ui/dashboard/latest-invoices';
+import RevenueChart from '@/app/ui/dashboard/revenue-chart';
 import { lusitana } from '@/app/ui/fonts';
+import {
+  CardsSkeleton,
+  LatestInvoicesSkeleton,
+  RevenueChartSkeleton,
+} from '@/app/ui/skeletons';
 
-export default function DashboardPage() {
+export const metadata: Metadata = {
+  title: 'Dashboard',
+};
+
+export default function Page() {
   return (
-    <main className="min-h-screen bg-gray-50 p-6 md:p-12">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className={`${lusitana.className} text-2xl text-gray-900`}>
-            Dashboard
-          </h1>
-          <Link
-            href="/"
-            className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
-          >
-            Home
-          </Link>
-        </div>
-        <div className="rounded-lg bg-white p-6 shadow-sm">
-          <p className="text-sm text-gray-600">
-            Dashboard starter page. Invoices, customers, and database data will be added next.
-          </p>
-        </div>
+    <main>
+      <h1 className={`${lusitana.className} mb-4 text-xl md:text-2xl`}>
+        Dashboard
+      </h1>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <Suspense fallback={<CardsSkeleton />}>
+          <CardWrapper />
+        </Suspense>
+      </div>
+      <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-4 lg:grid-cols-8">
+        <Suspense fallback={<RevenueChartSkeleton />}>
+          <RevenueChart />
+        </Suspense>
+        <Suspense fallback={<LatestInvoicesSkeleton />}>
+          <LatestInvoices />
+        </Suspense>
       </div>
     </main>
   );
